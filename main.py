@@ -1,27 +1,3 @@
-"""
-Tricky Doors Solver — komut satırı.
-
-  # 1) Tam otomatik keşif (emülatör + ADB)
-  python main.py explore --episode 1 --backend adb --steps 300 [--vlm]
-
-  # 2) Yarı-otomatik (hocanın izin verdiği mod): ekran görüntüsünü siz koyarsınız, AI aksiyonu söyler
-  python main.py explore --episode 1 --backend manual
-
-  # 3) Tek bir mini-oyunu ekran görüntüsünden çöz (demo için çok uygun)
-  python main.py minigame --type lights --image shot.png --rows 3 --cols 3 --board 620,250,360,360
-  python main.py minigame --type sliding --image shot.png --rows 3 --cols 3 --board 600,220,400,400 --preview 1100,220,200,200
-
-  # 4) Soyut bulmaca çöz (ekran yok, hızlı test)
-  python main.py solve sliding "[[1,2,3],[4,0,6],[7,5,8]]"
-  python main.py solve lights "[[1,0,1],[0,1,0],[1,0,1]]"
-  python main.py solve pipes "['LL','LL']"
-
-  # 5) ELSİZ OTOPİLOT (bilgisayardaki Steam sürümü, hiç müdahale yok)
-  python main.py autopilot --episodes 3,4,5 --vlm --steps 600 --minutes 45
-
-  # 6) Bilgi grafını görselleştir (sunum/demo)
-  python main.py graph --episode 1
-"""
 import argparse, ast, json, os, sys
 import cv2
 
@@ -112,8 +88,10 @@ def cmd_graph(a):
     print('# Görselleştir: python main.py graph --episode 1 | dot -Tpng -o graph.png', file=sys.stderr)
 
 
-if __name__ == '__main__':
+def main(argv=None):
     p = argparse.ArgumentParser(); sp = p.add_subparsers(dest='cmd', required=True)
+    from bridge.runner import add_command
+    add_command(sp)
     s = sp.add_parser('solve'); s.add_argument('type', choices=REGISTRY); s.add_argument('problem'); s.set_defaults(f=cmd_solve)
     m = sp.add_parser('minigame'); m.add_argument('--type', required=True); m.add_argument('--image', required=True)
     m.add_argument('--rows', type=int, required=True); m.add_argument('--cols', type=int, required=True)
@@ -128,4 +106,13 @@ if __name__ == '__main__':
     ap.add_argument('--vlm', action='store_true'); ap.add_argument('--vlm-model', default='qwen2.5vl:7b')
     ap.add_argument('--vlm-url', default='http://localhost:11434/v1'); ap.set_defaults(f=cmd_autopilot)
     g = sp.add_parser('graph'); g.add_argument('--episode', type=int, required=True); g.set_defaults(f=cmd_graph)
-    a = p.parse_args(); a.f(a)
+    args = sys.argv[1:] if argv is None else argv
+    if not args:
+        p.print_help()
+        return
+    a = p.parse_args(args)
+    a.f(a)
+
+
+if __name__ == "__main__":
+    main()

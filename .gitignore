@@ -18,3 +18,5 @@ data/episodes/*graph*
 *.jsonl
 live_local.cmd
 *.log
+
+frames/
